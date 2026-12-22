@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "SystemMonitor",
+  "id": "systemmonitor",
+  "display_name": "系统监控",
+  "class_prefix": "AxsSystemMonitor",
+  "symbol_prefix": "axs_systemmonitor",
+  "package": "com.axs.systemmonitor",
+  "bundle": "com.apple.springboard",
+  "sdk_version": "16.5",
+  "minimum_ios": "14.0",
+  "preferences": true,
+  "slider": true,
+  "github_actions": true
+}

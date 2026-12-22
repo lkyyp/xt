@@ -1,0 +1,11 @@
+Package: com.axs.systemmonitor
+Name: 系统监控
+Version: 5.5.0
+Architecture: iphoneos-arm
+Description: 系统监控
+Maintainer: Axs
+Author: Axs
+Section: Axs-Tweaks
+Depends: mobilesubstrate, preferenceloader
+Icon: https://axs66.github.io/pro/icon/systemmonitor.png
+Sileodepiction: https://axs66.github.io/pro/sileodepiction/systemmonitor/js.json
