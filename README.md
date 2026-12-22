@@ -1,4 +1,4 @@
-# 系统监控 5.5.1
+# 系统监控 5.5.2
 
 作者：Alex · 软件源：https://lkyyp.github.io/
 
@@ -14,6 +14,7 @@
 
 ## 面板
 
+- 两页使用相同的七色斜向渐变：珊瑚红、杏橙、暖金、薄荷绿、湖蓝、蓝紫、玫粉。跟随系统深浅模式着色，静态背景无动画；不更改字体、桌面或手势。
 - 在内容区左滑到「设备信息」，右滑回「系统监控」，或点顶部分段标题。
 - 双指捏合调大小；拖动左上角「•••」移动。设置支持初始尺寸、面板不透明度和自动收起时间（默认 10 秒，可调 3–60 秒）。翻页或拖动、捏合结束后重新计时。手势调整的位置与缩放保留到 SpringBoard 重启。
 - 监控页沿用蜂窝流量的日/月统计、配额、蜂窝/Wi-Fi 24 小时图、电池、内存和存储。流量累计仍每 30 秒尝试采样。电池电压、容量等只读字段不可用时显示 `--`，剩余容量与健康度为估算。
@@ -29,4 +30,4 @@ sh build.sh rootless
 
 工程使用 Theos、iPhoneOS 16.5 SDK 和 arm64/arm64e；CI 使用 macos-15 / Xcode 16.4，默认构建 Rootless。请用完整新工程替换仓库，尤其不要残留旧版 `Sources/AxsSystemMonitorWeather.m`、`AxsSystemMonitorCalendar.m` 和 `AxsSystemMonitorLocation.m`。提交新版本触发 CI，不要重跑旧提交。未针对 Rootful 和 Roothide 做新版打包及真机验证。
 
-部署前用 `dpkg-deb -I` 和 `dpkg-deb -c` 核对版本及仅 SpringBoard 的注入过滤器；包中不应再出现 Applications 下的应用，也没有自定义 postinst/prerm。若已安装 5.4.0 并出现旧链接 App 图标，建议先通过包管理器正常卸载 5.4.0，再安装 5.5.1；若未安装 5.4.0 则直接使用新包即可。上传 GitHub 时删除旧 `AxsSystemMonitorLink/` 与 `layout/DEBIAN/postinst`、`layout/DEBIAN/prerm`，不能仅覆盖同名文件而残留旧脚本。首次启用先测试第一、第二屏的左侧单指上滑和下滑，再测试锁屏、通知中心、GesturePro 其他手势。若异常，可从设置关闭或正常卸载插件。
+部署前用 `dpkg-deb -I` 和 `dpkg-deb -c` 核对版本及仅 SpringBoard 的注入过滤器；包中不应再出现 Applications 下的应用，也没有自定义 postinst/prerm。若已安装 5.4.0 并出现旧链接 App 图标，建议先通过包管理器正常卸载 5.4.0，再安装 5.5.2；若未安装 5.4.0 则直接使用新包即可。上传 GitHub 时删除旧 `AxsSystemMonitorLink/` 与 `layout/DEBIAN/postinst`、`layout/DEBIAN/prerm`，不能仅覆盖同名文件而残留旧脚本。首次启用先测试第一、第二屏的左侧单指上滑和下滑，再测试锁屏、通知中心、GesturePro 其他手势。若异常，可从设置关闭或正常卸载插件。

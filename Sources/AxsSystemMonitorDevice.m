@@ -1,4 +1,5 @@
 #import "AxsSystemMonitorDevice.h"
+#import "AxsSystemMonitorGradient.h"
 #import <QuartzCore/QuartzCore.h>
 #import <mach/mach.h>
 #import <sys/socket.h>
@@ -161,12 +162,7 @@ static NSTimeInterval axs_systemmonitor_deviceMonotonic(void) {
     self.layer.borderWidth = .7;
     self.layer.borderColor = UIColor.separatorColor.CGColor;
 
-    UIVisualEffectView *material = [[UIVisualEffectView alloc]
-        initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial]];
-    material.frame = self.bounds;
-    material.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    material.userInteractionEnabled = NO;
-    [self addSubview:material];
+    axs_systemmonitor_installGradient(self);
 
     _axs_systemmonitor_deviceValues = [NSMutableDictionary dictionary];
     UIColor *primary = UIColor.labelColor, *secondary = UIColor.secondaryLabelColor;

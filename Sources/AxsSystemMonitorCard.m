@@ -1,5 +1,6 @@
 #import "AxsSystemMonitorCard.h"
 #import "AxsSystemMonitorDevice.h"
+#import "AxsSystemMonitorGradient.h"
 #import <math.h>
 #import <QuartzCore/QuartzCore.h>
 
@@ -57,8 +58,7 @@ static UIColor *axs_systemmonitor_download(void) { return [UIColor colorWithRed:
         self.backgroundColor=UIColor.clearColor;
         self.layer.cornerRadius=23; self.layer.cornerCurve=kCACornerCurveContinuous;
         self.layer.borderWidth=.7; self.layer.borderColor=UIColor.separatorColor.CGColor; self.clipsToBounds=YES;
-        UIVisualEffectView *blur=[[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial]];
-        blur.frame=self.bounds; blur.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight; [self addSubview:blur];
+        axs_systemmonitor_installGradient(self);
         _axs_systemmonitor_labels=[NSMutableDictionary dictionary];
         [self axs_systemmonitor_label:@"head1" text:@"蜂窝流量 · 今日" frame:CGRectMake(15,12,140,18) size:12 bold:YES];
         [self axs_systemmonitor_label:@"head2" text:@"蜂窝流量 · 本月" frame:CGRectMake(175,12,140,18) size:12 bold:YES];
