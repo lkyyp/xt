@@ -25,15 +25,8 @@
 			<false/>
 		</dict>
 		<dict>
-			<key>cell</key><string>PSSwitchCell</string>
-			<key>label</key><string>改用双指双击呼出</string>
-			<key>key</key><string>doubleTapTrigger</string>
-			<key>defaults</key><string>com.axs.systemmonitor</string>
-			<key>default</key><false/>
-		</dict>
-		<dict>
 			<key>cell</key><string>PSGroupCell</string>
-			<key>footerText</key><string>默认在主屏内容区双指向右滑。开启上方选项后改为双指双击；两种手势只启用一种，不监听状态栏。</string>
+			<key>footerText</key><string>在主屏幕左侧中段单指上滑或下滑呼出；避开状态栏和底栏。面板内左右滑切换页面。</string>
 		</dict>
 		<dict>
 			<key>cell</key>

@@ -13,8 +13,8 @@ static double axs_systemmonitor_setting(NSString *key,double fallback,double min
 }
 @interface AxsSystemMonitorCoordinator () <UIGestureRecognizerDelegate>
 @property(nonatomic,strong) NSTimer *axs_systemmonitor_liveTimer;
-@property(nonatomic,strong) UIGestureRecognizer *axs_systemmonitor_homeSwipe;
-@property(nonatomic) BOOL axs_systemmonitor_doubleTapMode;
+@property(nonatomic,copy) NSArray<UIGestureRecognizer *> *axs_systemmonitor_homeSwipes;
+@property(nonatomic,weak) UIView *axs_systemmonitor_swipeHost;
 @property(nonatomic) NSTimeInterval axs_systemmonitor_lastToggle;
 @property(nonatomic,strong) NSTimer *axs_systemmonitor_dismissTimer;
 @property(nonatomic) BOOL axs_systemmonitor_visible;
@@ -118,48 +118,46 @@ static double axs_systemmonitor_setting(NSString *key,double fallback,double min
     return window;
 }
 - (void)axs_systemmonitor_attachHomeSwipe:(UIView *)host {
-    BOOL doubleTap=axs_systemmonitor_setting(@"doubleTapTrigger",0,0,1)>.5;
-    if (self.axs_systemmonitor_homeSwipe.view==host && self.axs_systemmonitor_doubleTapMode==doubleTap) return;
-    [self.axs_systemmonitor_homeSwipe.view removeGestureRecognizer:self.axs_systemmonitor_homeSwipe];
-    self.axs_systemmonitor_homeSwipe=nil;
+    if (self.axs_systemmonitor_swipeHost==host && (!host || self.axs_systemmonitor_homeSwipes.count==2)) return;
+    for (UISwipeGestureRecognizer *g in self.axs_systemmonitor_homeSwipes) [g.view removeGestureRecognizer:g];
+    self.axs_systemmonitor_homeSwipes=nil;
+    self.axs_systemmonitor_swipeHost=host;
     if (!host) return;
-    UIGestureRecognizer *gesture=nil;
-    if (doubleTap) {
-        UITapGestureRecognizer *tap=[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(axs_systemmonitor_homeSwiped:)];
-        tap.numberOfTouchesRequired=2; tap.numberOfTapsRequired=2;
-        gesture=tap;
-    } else {
-        UISwipeGestureRecognizer *swipe=[[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(axs_systemmonitor_homeSwiped:)];
-        swipe.direction=UISwipeGestureRecognizerDirectionRight; swipe.numberOfTouchesRequired=2;
-        gesture=swipe;
+    NSMutableArray *swipes=[NSMutableArray arrayWithCapacity:2];
+    for (NSNumber *direction in @[@(UISwipeGestureRecognizerDirectionUp),@(UISwipeGestureRecognizerDirectionDown)]) {
+        UISwipeGestureRecognizer *gesture=[[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(axs_systemmonitor_homeSwiped:)];
+        gesture.direction=direction.unsignedIntegerValue;
+        gesture.numberOfTouchesRequired=1;
+        gesture.cancelsTouchesInView=NO;
+        gesture.delaysTouchesBegan=NO;
+        gesture.delaysTouchesEnded=NO;
+        gesture.delegate=self;
+        [host addGestureRecognizer:gesture];
+        [swipes addObject:gesture];
     }
-    gesture.cancelsTouchesInView=NO;
-    gesture.delaysTouchesBegan=NO;
-    gesture.delaysTouchesEnded=NO;
-    gesture.delegate=self;
-    self.axs_systemmonitor_doubleTapMode=doubleTap;
-    [host addGestureRecognizer:gesture];
-    self.axs_systemmonitor_homeSwipe=gesture;
+    self.axs_systemmonitor_homeSwipes=swipes;
 }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
-    if (gesture!=self.axs_systemmonitor_homeSwipe || ![self axs_systemmonitor_homeWindow]) return NO;
+    if (![self.axs_systemmonitor_homeSwipes containsObject:gesture] || ![self axs_systemmonitor_homeWindow]) return NO;
     UIView *host=self.axs_systemmonitor_home.view;
     if (gesture.view!=host || !touch.view) return NO;
     // Keep the panel's own drag / pinch / page gestures independent.
     UIView *overlay=self.axs_systemmonitor_overlay;
     if (overlay.superview && (touch.view==overlay || [touch.view isDescendantOfView:overlay])) return NO;
-    CGRect content=CGRectInset(UIEdgeInsetsInsetRect(host.bounds,host.safeAreaInsets),12,24);
-    if (CGRectIsEmpty(content)) return NO;
-    CGPoint p=[touch locationInView:host];
-    return CGRectContainsPoint(content,p);
+    CGRect content=UIEdgeInsetsInsetRect(host.bounds,host.safeAreaInsets);
+    if (CGRectGetWidth(content)<100 || CGRectGetHeight(content)<180) return NO;
+    CGFloat insetY=CGRectGetHeight(content)*.23;
+    CGRect leftZone=CGRectMake(CGRectGetMinX(content),CGRectGetMinY(content)+insetY,
+                               MIN(44,CGRectGetWidth(content)*.14),CGRectGetHeight(content)-2*insetY);
+    return CGRectContainsPoint(leftZone,[touch locationInView:host]);
 }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)other {
     // Do not require a system or third-party recognizer to fail.
     (void)other;
-    return gesture==self.axs_systemmonitor_homeSwipe;
+    return [self.axs_systemmonitor_homeSwipes containsObject:gesture];
 }
-- (void)axs_systemmonitor_homeSwiped:(UIGestureRecognizer *)sender {
-    if (sender!=self.axs_systemmonitor_homeSwipe || sender.state!=UIGestureRecognizerStateRecognized ||
+- (void)axs_systemmonitor_homeSwiped:(UISwipeGestureRecognizer *)sender {
+    if (![self.axs_systemmonitor_homeSwipes containsObject:sender] || sender.state!=UIGestureRecognizerStateRecognized ||
         ![self axs_systemmonitor_homeWindow] || ![[AxsSystemMonitorConfig axs_systemmonitor_shared] axs_systemmonitor_isEnabled]) return;
     NSTimeInterval now=NSProcessInfo.processInfo.systemUptime;
     if (self.axs_systemmonitor_lastToggle && now-self.axs_systemmonitor_lastToggle<.6) return;

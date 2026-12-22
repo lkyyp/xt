@@ -181,11 +181,11 @@ static NSTimeInterval axs_systemmonitor_deviceMonotonic(void) {
         frame:CGRectMake(16, 62, 308, 18) font:rowFont color:secondary];
     [self axs_systemmonitor_deviceDividerAt:86];
 
-    NSArray<NSString *> *titles = @[@"系统版本 · 构建号", @"芯片", @"CPU 实时频率", @"物理内存",
-                                   @"磁盘可用 / 总量", @"标称存储容量", @"开机时长", @"CPU 总占用"];
-    NSArray<NSString *> *keys = @[@"os", @"chip", @"frequency", @"ram", @"disk", @"capacity", @"uptime", @"cpu"];
+    NSArray<NSString *> *titles = @[@"系统版本 · 构建号", @"芯片", @"物理内存",
+                                   @"磁盘可用 / 总量", @"开机时长", @"CPU 总占用"];
+    NSArray<NSString *> *keys = @[@"os", @"chip", @"ram", @"disk", @"uptime", @"cpu"];
     for (NSUInteger i = 0; i < titles.count; i++) {
-        CGFloat y = 92 + i * 20;
+        CGFloat y = 96 + i * 26;
         [self axs_systemmonitor_deviceLabel:titles[i] frame:CGRectMake(16, y, 140, 19) font:rowFont color:secondary];
         [self axs_systemmonitor_deviceValue:keys[i] frame:CGRectMake(160, y, 164, 19) color:primary];
     }
@@ -244,7 +244,6 @@ static NSTimeInterval axs_systemmonitor_deviceMonotonic(void) {
     uint64_t ram = NSProcessInfo.processInfo.physicalMemory;
     _axs_systemmonitor_deviceValues[@"ram"].text = ram ? [NSString stringWithFormat:@"%.2f GiB%@",
         (double)ram / 1073741824.0, known ? @" · LPDDR5" : @""] : (known ? @"-- · LPDDR5" : AxsSystemMonitorDeviceMissing);
-    // Retail disk capacity and instantaneous MHz are intentionally left unavailable.
     _axs_systemmonitor_deviceHasIdentity = YES;
 }
 

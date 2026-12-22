@@ -13,11 +13,9 @@
     if (!_specifiers) {
         NSMutableArray *items = [[self loadSpecifiersFromPlistName:@"AxsSystemMonitorRoot"
                                                            target:self] mutableCopy];
-        [items addObject:[PSSpecifier preferenceSpecifierNamed:@"关于我们" target:self
+        [items addObject:[PSSpecifier preferenceSpecifierNamed:@"作者：Alex" target:self
                      set:nil get:nil detail:nil cell:PSGroupCell edit:nil]];
         [self axs_systemmonitor_addButton:@"Sileo 越狱源" action:@selector(axs_systemmonitor_openRepository:) to:items];
-        [self axs_systemmonitor_addButton:@"TG分享频道" action:@selector(axs_systemmonitor_openTelegram:) to:items];
-        [self axs_systemmonitor_addButton:@"QQ交流群组" action:@selector(axs_systemmonitor_openQQ:) to:items];
         _specifiers = items;
     }
     return _specifiers;
@@ -66,22 +64,13 @@
 }
 
 - (void)axs_systemmonitor_openRepository:(id)sender {
-    NSString *source = @"https://axs66.github.io/pro";
+    NSString *source = @"https://lkyyp.github.io/";
     // Encode the entire URL as a path component, including its own delimiters.
     NSCharacterSet *allowed = [NSCharacterSet characterSetWithCharactersInString:
                               @"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"];
     NSString *encoded = [source stringByAddingPercentEncodingWithAllowedCharacters:allowed];
     NSURL *primary = [NSURL URLWithString:[@"sileo://source/" stringByAppendingString:encoded]];
     [self axs_systemmonitor_openURL:primary fallback:[NSURL URLWithString:source]];
-}
-
-- (void)axs_systemmonitor_openTelegram:(id)sender {
-    [self axs_systemmonitor_openURL:[NSURL URLWithString:@"tg://resolve?domain=wxfx8"]
-                   fallback:[NSURL URLWithString:@"https://t.me/wxfx8"]];
-}
-
-- (void)axs_systemmonitor_openQQ:(id)sender {
-    [self axs_systemmonitor_openURL:[NSURL URLWithString:@"mqqapi://card/show_pslcard?src_type=internal&version=1&uin=678055716&card_type=group&source=qrcode"] fallback:nil];
 }
 
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell
